@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>罐头杀菌釜台 · 登录</title>
+  <link rel="stylesheet" href="/static/css/canretort.css" />
+</head>
+<body>
+  <div class="login-wrap">
+    <form class="login-card" id="login-form">
+      <h1>罐头杀菌釜台</h1>
+      <p class="muted">罐头杀菌釜合规台 · 请登录后进入主链工序</p>
+      <label>用户名<input name="username" value="dispatcher" required autocomplete="username" /></label>
+      <label>密码<input name="password" type="password" value="canretort" required autocomplete="current-password" /></label>
+      <p class="muted">最高权限已预填 dispatcher / canretort；只读账号 observer / canretort</p>
+      <button type="submit">登录</button>
+      <p id="login-err" class="flash err hidden"></p>
+    </form>
+  </div>
+  <script>
+    document.getElementById("login-form").onsubmit = async (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const err = document.getElementById("login-err");
+      try {
+        const r = await fetch("/api/login", { method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ username: fd.get("username"), password: fd.get("password") }) });
+        const data = await r.json();
+        if (!r.ok) throw new Error(data.error || "登录失败");
+        try { if (data.token) sessionStorage.setItem("canretort_token", data.token); } catch (_) {}
+        location.href = "/cans.html";
+      } catch (ex) {
+        err.classList.remove("hidden");
+        err.textContent = ex.message || String(ex);
+      }
+    };
+  </script>
+</body>
+</html>

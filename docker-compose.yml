@@ -1,0 +1,22 @@
+name: cc-canretort-lab-canretort-15
+services:
+  canretort:
+    build: ./backend
+    container_name: cc-canretort-lab-canretort-15
+    ports: ["13814:13800"]
+    volumes:
+      - canretort_sqlite:/data
+      - ./frontend:/app/frontend:ro
+    environment:
+      CANRETORT_DATA: /data
+      CANRETORT_PORT: "13800"
+      PYTHONPATH: /app/backend
+      CANRETORT_FRONTEND: /app/frontend
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:13800/login', timeout=5)"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 25s
+volumes:
+  canretort_sqlite:

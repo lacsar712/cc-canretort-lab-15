@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>罐头杀菌釜台 · 出库合格单</title>
+  <link rel="stylesheet" href="/static/css/canretort.css" />
+</head>
+<body class="app-shell drawer-right">
+  <div class="main-col">
+  <main class="can-main">
+    <header class="can-head">
+      <h1>出库合格单</h1>
+      <p class="muted">草稿合格单不得冒充已签发；已签发禁回改草稿</p>
+      <p id="session-banner" class="muted">加载会话…</p>
+    </header>
+    <div id="flash-bar" class="flash hidden"></div>
+    <section class="card">
+      <div class="card-head"><h2>釜内数据</h2><button type="button" id="btn-refresh">刷新</button></div>
+      <div id="data-table"></div>
+    </section>
+    <section class="card">
+      <h2>本工序写入</h2>
+      <form id="action-form" class="grid-form" data-write-only>
+        <label>合格单号<input name="cert_no" type="text" required /></label>
+        <label>装罐批号<input name="batch_no" type="text" required /></label>
+        <label>F0引用<input name="f0_ref" type="text" required /></label>
+        <label>状态<input name="status" type="text" required /></label>
+        <label>备注<input name="note" type="text" /></label>
+        <button type="submit" data-write-only>提交写入</button>
+      </form>
+    </section>
+    <section class="card">
+      <h2>工序汇总</h2>
+      <pre id="summary-box" class="mono"></pre>
+      <p class="muted">主链：装罐批 → 排气封口 → 杀菌釜曲线 → F0累计 → 冷却减压 → 商检抽样 → 保温试验 → 出库合格单</p>
+    </section>
+    <section class="card">
+      <h2>杀菌釜联读</h2>
+      <div class="row">
+        <label>装罐批号<input id="cross-batch" placeholder="例如 PILE-勐海03" /></label>
+        <button type="button" id="btn-cross">联读</button>
+      </div>
+      <pre id="cross-out" class="mono"></pre>
+      <div id="readiness-box" class="muted" style="margin-top:10px"></div>
+    </section>
+    <section class="card">
+      <h2>阻断队列（只读）</h2>
+      <div id="triage-hint" class="muted">加载中…</div>
+    </section>
+  </main>
+  </div>
+  <aside class="drawer" id="can-drawer"><p class="drawer-sub">蒸汽银灰 · 右侧抽屉</p><span class="brand">杀菌釜台</span><a href="/cans.html">装罐批</a><a href="/vents.html">排气封口</a><a href="/curves.html">杀菌釜曲线</a><a href="/fzeros.html">F0累计</a><a href="/cools.html">冷却减压</a><a href="/inspections.html">商检抽样</a><a href="/incubations.html">保温试验</a><a href="/certificates.html" class="active">出库合格单</a><button type="button" id="btn-logout" class="drawer-logout">退出登录</button></aside>
+  <script src="/static/js/common.js"></script>
+  <script src="/static/js/pages/certificates.js"></script>
+</body>
+</html>

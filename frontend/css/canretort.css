@@ -1,0 +1,105 @@
+:root {
+  --steam: #b8c5ce;
+  --silver: #8a9299;
+  --ink: #2a3138;
+  --paper: #f0f3f5;
+  --panel: #ffffff;
+  --drawer: #3d454c;
+  --accent: #6e7f8a;
+  --danger: #a33b2b;
+  --muted: #5c6670;
+  --line: #cfd6dc;
+  --ok: #2d6a4f;
+}
+* { box-sizing: border-box; }
+body.app-shell.drawer-right {
+  margin: 0;
+  display: flex;
+  flex-direction: row;
+  font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  color: var(--ink);
+  background: radial-gradient(circle at 20% 10%, #dce3e8 0%, transparent 50%),
+    linear-gradient(165deg, #e8ecef, var(--paper));
+  min-height: 100vh;
+}
+.main-col { flex: 1; min-width: 0; }
+.can-main { max-width: 1080px; margin: 0 auto; padding: 1.25rem 1.5rem 2.5rem; }
+.can-head h1 { margin: 0 0 6px; font-size: 1.55rem; }
+.muted { color: var(--muted); line-height: 1.45; }
+.drawer {
+  width: 232px;
+  background: linear-gradient(180deg, #4a5259, var(--drawer));
+  color: #e8edf0;
+  padding: 1rem 0.75rem;
+  border-left: 4px solid var(--steam);
+  min-height: 100vh;
+  position: sticky;
+  top: 0;
+  align-self: flex-start;
+  order: 2;
+}
+.drawer .brand { display: block; font-weight: 700; font-size: 1.05rem; margin: 0.35rem 0.5rem 0.6rem; }
+.drawer-sub { margin: 0 0.5rem 0.85rem; font-size: 0.72rem; opacity: 0.75; color: var(--steam); }
+.drawer a {
+  display: block;
+  color: #e8edf0;
+  text-decoration: none;
+  padding: 0.5rem 0.65rem;
+  border-radius: 8px;
+  margin-bottom: 0.2rem;
+  font-size: 0.9rem;
+}
+.drawer a.active, .drawer a:hover { background: rgba(184, 197, 206, 0.22); }
+.drawer-logout {
+  margin: 0.75rem 0.5rem 0;
+  width: calc(100% - 1rem);
+  padding: 0.5rem;
+  border-radius: 8px;
+  border: 1px solid rgba(255,255,255,0.2);
+  background: rgba(0,0,0,0.15);
+  color: #fff;
+  cursor: pointer;
+  font: inherit;
+}
+.card {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 14px 16px;
+  margin: 14px 0;
+  box-shadow: 0 6px 20px rgba(42,49,56,0.06);
+}
+.card-head { display: flex; justify-content: space-between; align-items: center; }
+.grid-form { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 10px; }
+label { display: flex; flex-direction: column; gap: 4px; font-size: 0.9rem; }
+input, button, select { font: inherit; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--line); }
+button { cursor: pointer; background: var(--accent); color: #fff; border: none; }
+.flash { padding: 10px 12px; border-radius: 8px; margin: 8px 0; background: #e3e9ed; }
+.flash.err { background: #f8e4e0; color: var(--danger); }
+.flash.hidden { display: none; }
+.mono { white-space: pre-wrap; font-family: ui-monospace, Consolas, monospace; font-size: 0.85rem; }
+table { width: 100%; border-collapse: collapse; }
+th, td { border-bottom: 1px solid var(--line); padding: 8px; text-align: left; font-size: 0.9rem; }
+.login-wrap {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(160deg, #4a5259, #6e7f8a 55%, #f0f3f5);
+}
+.login-card { width: min(420px, 92vw); background: var(--panel); padding: 28px; border-radius: 16px; border: 1px solid var(--line); }
+.login-card h1 { margin-top: 0; color: var(--ink); }
+.row { display: flex; gap: 8px; align-items: end; flex-wrap: wrap; }
+.chip { display: inline-block; padding: 2px 10px; border-radius: 999px; background: #dde3e7; font-size: 0.82rem; margin-right: 6px; }
+.chip.warn { background: #f3d7cf; color: var(--danger); }
+.chip.ok { background: #d0e8de; color: var(--ok); }
+.status-pill { font-weight: 600; color: var(--accent); }
+.readiness-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
+.readiness-card { border: 1px dashed var(--line); border-radius: 10px; padding: 10px 12px; background: #fff; }
+.readiness-card.blocked { border-color: #d9a8a8; background: #fff6f4; }
+.hint-list { margin: 0; padding-left: 1.1rem; }
+.hint-list li { margin: 4px 0; }
+@media (max-width: 860px) {
+  body.app-shell.drawer-right { flex-direction: column-reverse; }
+  .drawer { width: 100%; min-height: auto; position: static; border-left: 0; border-top: 4px solid var(--steam); display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+  .drawer a { display: inline-block; margin: 0; }
+}
