@@ -125,6 +125,30 @@ async def api_board(request: web.Request) -> web.Response:
     return json_response(batch_gate.board())
 
 
+async def api_triad(request: web.Request) -> web.Response:
+    require_login(request)
+    batch_no = request.rel_url.query.get("batch_no") or ""
+    if not batch_no:
+        raise web.HTTPBadRequest(text=json.dumps({"error": "batch_no不能为空"}, ensure_ascii=False))
+    return json_response(batch_gate.triad_evaluate(batch_no))
+
+
+async def api_issue_book(_request: web.Request) -> web.Response:
+    require_login(_request)
+    return json_response(batch_gate.issue_book())
+
+
+def _value_error_payload(exc: ValueError) -> dict:
+    payload: dict = {"error": str(exc)}
+    missing = getattr(exc, "missing", None)
+    if missing:
+        payload["missing"] = missing
+    titles = getattr(exc, "missing_titles", None)
+    if titles:
+        payload["missing_titles"] = titles
+    return payload
+
+
 def api_list_factory(slug: str):
     async def _h(request: web.Request):
         require_login(request)
@@ -160,7 +184,9 @@ def api_create_factory(slug: str):
         try:
             item = svc.create_item(body, u["username"])
         except ValueError as e:
-            raise web.HTTPBadRequest(text=json.dumps({"error": str(e)}, ensure_ascii=False))
+            raise web.HTTPBadRequest(
+                text=json.dumps(_value_error_payload(e), ensure_ascii=False)
+            ) from e
         return json_response({"item": item})
 
     return _h
@@ -178,10 +204,35 @@ def api_status_factory(slug: str):
         try:
             item = svc.update_status(item_id, str(body.get("status") or ""), u["username"])
         except ValueError as e:
-            raise web.HTTPBadRequest(text=json.dumps({"error": str(e)}, ensure_ascii=False))
+            raise web.HTTPBadRequest(
+                text=json.dumps(_value_error_payload(e), ensure_ascii=False)
+            ) from e
         return json_response({"item": item})
 
     return _h
+
+
+async def api_cert_sign(request: web.Request) -> web.Response:
+    """合格单「点签发」专用帖口：与 status=已签发 同走三项齐套签章门。"""
+    u = require_write(request)
+    from services import cert_svc
+
+    item_id = int(request.match_info["item_id"])
+    try:
+        item = cert_svc.sign_certificate(item_id, u["username"])
+    except ValueError as e:
+        raise web.HTTPBadRequest(
+            text=json.dumps(_value_error_payload(e), ensure_ascii=False)
+        ) from e
+    return json_response({"item": item})
+
+
+async def api_cert_archive(request: web.Request) -> web.Response:
+    """缺项拒签影子记录的只读归档支。"""
+    require_login(request)
+    from services import cert_svc
+
+    return json_response({"items": cert_svc.list_archive()})
 
 
 async def static_handler(request: web.Request) -> web.Response:
@@ -215,8 +266,12 @@ def create_app() -> web.Application:
     app.router.add_get("/api/me", api_me)
     app.router.add_get("/api/policy", api_policy)
     app.router.add_get("/api/gate/snapshot", api_snapshot)
+    app.router.add_get("/api/gate/triad", api_triad)
+    app.router.add_get("/api/gate/issue-book", api_issue_book)
     app.router.add_get("/api/gate/triage", api_triage)
     app.router.add_get("/api/gate/board", api_board)
+    app.router.add_get("/api/certificates/archive", api_cert_archive)
+    app.router.add_post("/api/certificates/{item_id}/sign", api_cert_sign)
     app.router.add_get("/static/{path:.*}", static_handler)
     for slug in API_MAP:
         app.router.add_get(f"/api/{slug}", api_list_factory(slug))

@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import Any
 
 from db import audit, connect, now_iso
+from services.policy import MIN_F0
 
 
 def list_items(limit: int = 200) -> list[dict[str, Any]]:
@@ -17,6 +18,62 @@ def get_item(item_id: int) -> dict[str, Any] | None:
     with connect() as conn:
         r = conn.execute("SELECT * FROM f0_total WHERE id=?", (item_id,)).fetchone()
     return dict(r) if r else None
+
+
+def f0_ruler_row(row: dict[str, Any] | None) -> dict[str, Any]:
+    """F0 累计尺纯判定：形态在不在、状态是否已达标、累计分钟是否过线。
+
+    cr_f15 切口里它是 F0商检保温三项的第一项；任何一环不成立都不得判绿。
+    """
+    base = {
+        "code": "f0",
+        "title": "F0累计",
+        "required_min": MIN_F0,
+    }
+    if not row:
+        return {
+            **base,
+            "ok": False,
+            "present": False,
+            "status": None,
+            "f0_no": None,
+            "f0_min": None,
+            "status_ok": False,
+            "reached": False,
+            "detail": f"F0累计形态缺失：无 F0 记录（阈值 {MIN_F0:g} min）",
+        }
+    status = str(row.get("status") or "") or None
+    f0_min = float(row.get("f0_min") or 0.0)
+    status_ok = status == "已达标"
+    reached = f0_min + 1e-9 >= MIN_F0
+    ok = status_ok and reached
+    if ok:
+        detail = f"F0 {f0_min:g} min ≥ {MIN_F0:g}，状态已达标"
+    elif not status_ok:
+        detail = f"F0 状态「{status or '空'}」非已达标，累计尺不放行"
+    else:
+        detail = f"F0 {f0_min:g} min 低于阈值 {MIN_F0:g}，累计不足"
+    return {
+        **base,
+        "ok": ok,
+        "present": True,
+        "status": status,
+        "f0_no": row.get("f0_no"),
+        "f0_min": f0_min,
+        "status_ok": status_ok,
+        "reached": reached,
+        "detail": detail,
+    }
+
+
+def f0_ruler(batch_no: str) -> dict[str, Any]:
+    """按批次读最新一条 F0 累计并出尺判。"""
+    with connect() as conn:
+        r = conn.execute(
+            "SELECT * FROM f0_total WHERE batch_no=? ORDER BY id DESC LIMIT 1",
+            (batch_no,),
+        ).fetchone()
+    return f0_ruler_row(dict(r) if r else None)
 
 
 def create_item(payload: dict[str, Any], actor: str) -> dict[str, Any]:

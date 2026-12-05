@@ -38,6 +38,7 @@ window.CR = {
       location.href = "/login";
       return;
     }
+    this.user = me.user;
     const banner = document.getElementById("session-banner");
     if (banner) banner.textContent = me.user.username + " · " + me.user.role + (title ? " · " + title : "");
     if (me.user.role !== "dispatcher") {
@@ -68,6 +69,23 @@ window.CR = {
       `<div class="chip ${c.ok ? "ok" : "warn"}">${c.ok ? "可继续" : "阻断"}</div><p class="muted">${c.detail}</p></div>`
     ).join("");
     el.innerHTML = `<p>${readiness.summary_zh || ""}</p><div class="readiness-grid">${cards}</div>`;
+  },
+  renderTriad(el, triad) {
+    if (!el || !triad) return;
+    const items = (triad.items || []).map(it =>
+      `<div class="triad-item ${it.ok ? "ok" : "bad"}">` +
+      `<span class="triad-mark">${it.ok ? "✓" : "✕"}</span>` +
+      `<div class="triad-title">${it.title} ` +
+      `<span class="chip ${it.ok ? "ok" : "warn"}">${it.ok ? "齐" : "缺"}</span></div>` +
+      `<div class="triad-detail">${it.detail || ""}</div></div>`
+    ).join("");
+    const verdict = triad.complete
+      ? `<p class="triad-verdict pass">✓ F0累计 · 商检抽样 · 保温试验 三项齐备，可点签发</p>`
+      : `<p class="triad-verdict block">✕ 三项未齐，缺：${(triad.missing_titles || []).join("、")} —— 签发将被拒，拒因写入合格单条</p>`;
+    el.innerHTML = verdict + `<div class="triad-list">${items}</div>`;
+  },
+  cornerBadge(text, ok) {
+    return `<span class="corner-badge${ok ? " ok" : ""}" title="${(text || "").replace(/"/g, "”")}">${text}</span>`;
   },
   async get(url) {
     const r = await fetch(url, { credentials: "same-origin", headers: this.headers() });

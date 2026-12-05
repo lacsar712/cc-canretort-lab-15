@@ -53,13 +53,52 @@ CREATE TABLE IF NOT EXISTS hold_incubation(
 CREATE TABLE IF NOT EXISTS out_cert(
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   cert_no TEXT NOT NULL, batch_no TEXT NOT NULL, f0_ref TEXT NOT NULL,
-  status TEXT NOT NULL, note TEXT, actor TEXT, created_at TEXT, updated_at TEXT
+  status TEXT NOT NULL, note TEXT, actor TEXT, created_at TEXT, updated_at TEXT,
+  reject_reason TEXT NOT NULL DEFAULT '',
+  reject_count INTEGER NOT NULL DEFAULT 0,
+  sealed_at TEXT
+);
+CREATE TABLE IF NOT EXISTS cert_issue_lock(
+  batch_no TEXT PRIMARY KEY,
+  cert_id INTEGER,
+  holder TEXT,
+  state TEXT NOT NULL DEFAULT 'occupied',
+  created_at TEXT, updated_at TEXT
+);
+CREATE TABLE IF NOT EXISTS cert_issue_ledger(
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  batch_no TEXT NOT NULL,
+  cert_id INTEGER,
+  cert_no TEXT,
+  actor TEXT,
+  action TEXT NOT NULL,
+  result TEXT NOT NULL,
+  track TEXT NOT NULL DEFAULT 'active',
+  missing_json TEXT NOT NULL DEFAULT '[]',
+  detail TEXT,
+  created_at TEXT
+);
+CREATE TABLE IF NOT EXISTS cert_issue_archive(
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  batch_no TEXT NOT NULL,
+  cert_id INTEGER,
+  cert_no TEXT,
+  reason TEXT,
+  missing_json TEXT NOT NULL DEFAULT '[]',
+  archived_at TEXT
 );
 CREATE TABLE IF NOT EXISTS audit_log(
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   table_name TEXT, row_id INTEGER, action TEXT, detail TEXT, actor TEXT, created_at TEXT
 );
 """
+
+# 旧库 out_cert 可能缺少 cr_f15 三项门相关列，启动时幂等补列。
+_OUT_CERT_EXTRA_COLUMNS = {
+    "reject_reason": "TEXT NOT NULL DEFAULT ''",
+    "reject_count": "INTEGER NOT NULL DEFAULT 0",
+    "sealed_at": "TEXT",
+}
 
 
 def now_iso() -> str:
@@ -76,6 +115,10 @@ def connect() -> sqlite3.Connection:
 def ensure_db() -> None:
     with connect() as conn:
         conn.executescript(SCHEMA)
+        existing = {r["name"] for r in conn.execute("PRAGMA table_info(out_cert)").fetchall()}
+        for col, decl in _OUT_CERT_EXTRA_COLUMNS.items():
+            if col not in existing:
+                conn.execute(f"ALTER TABLE out_cert ADD COLUMN {col} {decl}")
         conn.commit()
 
 

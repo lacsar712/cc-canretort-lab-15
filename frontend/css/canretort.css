@@ -103,3 +103,35 @@ th, td { border-bottom: 1px solid var(--line); padding: 8px; text-align: left; f
   .drawer { width: 100%; min-height: auto; position: static; border-left: 0; border-top: 4px solid var(--steam); display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
   .drawer a { display: inline-block; margin: 0; }
 }
+
+/* ===== cr_f15：F0商检保温三项齐套门 ===== */
+.triad-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; margin-top: 10px; }
+.triad-item { position: relative; border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px 10px 40px; background: #fff; }
+.triad-item.ok { border-color: #9cc7b4; background: #f2faf6; }
+.triad-item.bad { border-color: #d9a8a8; background: #fff6f4; }
+.triad-item .triad-mark { position: absolute; left: 12px; top: 10px; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: 0.95rem; color: #fff; }
+.triad-item.ok .triad-mark { background: var(--ok); }
+.triad-item.bad .triad-mark { background: var(--danger); }
+.triad-item .triad-title { font-weight: 700; }
+.triad-item .triad-detail { font-size: 0.82rem; color: var(--muted); margin-top: 2px; }
+.triad-verdict { margin: 8px 0 0; font-weight: 700; }
+.triad-verdict.pass { color: var(--ok); }
+.triad-verdict.block { color: var(--danger); }
+
+.corner-badge { display: inline-block; padding: 1px 8px; border-radius: 999px; background: var(--danger); color: #fff; font-size: 0.72rem; font-weight: 700; white-space: nowrap; }
+.corner-badge.ok { background: var(--ok); }
+.reject-reason-cell { color: var(--danger); font-size: 0.82rem; max-width: 260px; }
+.btn-seal { background: var(--ok); padding: 5px 12px; font-size: 0.82rem; }
+.btn-seal:disabled { background: #b9c2c9; cursor: not-allowed; }
+.btn-mini { padding: 4px 10px; font-size: 0.78rem; background: var(--accent); }
+
+.split-books { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-items: start; }
+.book-pane { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; background: #fbfcfd; }
+.book-pane.issued { border-top: 4px solid var(--ok); }
+.book-pane.blocked { border-top: 4px solid var(--danger); background: #fff8f6; }
+.book-pane h3 { margin: 0 0 8px; font-size: 1rem; }
+.book-pane .book-row { display: flex; justify-content: space-between; gap: 8px; align-items: center; padding: 7px 0; border-bottom: 1px dashed var(--line); font-size: 0.88rem; }
+.book-pane .book-row:last-child { border-bottom: 0; }
+.book-pane .book-missing { color: var(--danger); font-size: 0.8rem; }
+.book-readonly-note { font-size: 0.76rem; color: var(--muted); margin: 6px 0 0; }
+@media (max-width: 900px) { .split-books { grid-template-columns: 1fr; } }
